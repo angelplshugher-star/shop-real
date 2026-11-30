@@ -141,6 +141,9 @@ body.route .wrap,body.route>footer,body.route #musicToggle{display:none}
 .legal{white-space:pre-wrap;font-size:14px;line-height:1.75}
 .orline{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13px;opacity:.6}.orline:before,.orline:after{content:'';flex:1;height:1px;background:currentColor}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;border:1.5px solid #0003;border-radius:99px;padding:11px;font:inherit;font-weight:700;cursor:pointer;color:#2a2a2a}
+.dsep{display:flex;justify-content:center;margin:8px 0 2px}.dsep span{background:#0000000f;color:#555;font-size:12px;padding:4px 12px;border-radius:99px}
+.mailrow{border-top:1px dashed #ddd;margin-top:10px;padding-top:8px;display:grid;gap:6px}.mbtn{width:100%;text-align:left;border:1.5px solid #2a2a2a;background:#fff;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:#2a2a2a}.mbtn.p{background:#f3e8ff}.mbtn .ms{font-weight:400;color:#1a7f37}
+.fnote{font-size:12px;color:#c0392b;margin:2px 0 4px}
 .tback{background:none;border:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);padding:6px 0;margin:-6px 0 6px;cursor:pointer}
 .cprow{display:flex;align-items:center;gap:10px;border:1.5px dashed #0004;border-radius:10px;padding:10px 12px;margin:10px 0;text-align:left}
 .cprow .v{font-size:19px;font-weight:700;letter-spacing:.5px;overflow-wrap:anywhere}.cprow .k{font-size:12px;opacity:.7}.cprow>div{flex:1;min-width:0}
@@ -561,7 +564,7 @@ function pageBook(pk){if(!SESSION)return pageLogin('#/book'+(pk?'/'+encodeURICom
  if(!BK().on){$('app').innerHTML=BACK+`<div class="panel" style="text-align:center;padding:30px 16px"><div style="font-size:44px">🌙</div><h2 class="pg-t" style="margin:8px 0">ยังไม่เปิดจองคิวออนไลน์</h2><div class="meta">ติดต่อร้านได้ทางช่องทางในหน้าร้าน</div></div>`;setNav('<a class="btn" href="#">‹ กลับหน้าร้าน</a>');return}
  const p=pk?pkgs().find(x=>x.n===pk):null;
  if(!W||W.done||(p&&(!W.pkg||W.pkg.n!==p.n))){const n=bkkNow().d.split('-').map(Number),md=SESSION.user.user_metadata||{};
-  W={step:p?2:1,base:p?2:1,pkg:p,day:null,t:null,y:n[0],m:n[1]-1,open:-1,f:{first:md.first||'',last:md.last||'',nick:md.nick||md.name||'',age:md.age||'',rel:md.rel||'',line:md.line||md.contact||''}};history.replaceState({bs:W.step},'',location.href)}
+  W={step:p?2:1,base:p?2:1,pkg:p,day:null,t:null,y:n[0],m:n[1]-1,open:-1,f:{first:md.first||'',last:md.last||'',nick:md.nick||md.name||'',age:md.age||'',rel:md.rel||'',line:md.line||md.contact||'',email:md.notify_email||SESSION.user.email||''}};history.replaceState({bs:W.step},'',location.href)}
  W.step===2?refreshCal():drawBook()}
 async function refreshCal(){W.loading=true;W.err='';drawBook();try{await loadCounts(W.y,W.m)}catch(e){console.warn(e);W.err='โหลดคิวว่างไม่สำเร็จ'}W.loading=false;drawBook()}
 function head(s){return BACK+`<div class="prog">${STEPS.map((_,i)=>`<i class="${i<s?'on':''}"></i>`).join('')}</div><div class="pg-s">ขั้นตอนที่ ${s} จาก ${STEPS.length}</div><h2 class="pg-t">${s}. ${STEPS[s-1]}</h2>`}
@@ -590,19 +593,21 @@ function drawBook(){if(!W)return;const s=W.step;let h=head(s),next='',nextOk=fal
   <label>สถานะ *<select name="rel">${['','โสด','มีแฟน / คนคุย','แต่งงานแล้ว','หย่าร้าง / แยกกันอยู่','ไม่ระบุ'].map(x=>`<option value="${x}" ${f.rel===x?'selected':''}>${x||'— เลือกสถานะ —'}</option>`).join('')}</select></label>
   ${Array.from({length:W.pkg.q},(_,i)=>`<label>คำถามที่ ${i+1} *<textarea name="q${i}" maxlength="500">${v('q'+i)}</textarea></label>`).join('')}
   <label>บุคคลที่ถามถึง (ถ้าถามถึงคนอื่น)<textarea name="third" maxlength="300" style="min-height:60px" placeholder="เช่น ชื่อ/ชื่อเล่น ความสัมพันธ์ อายุ">${v('third')}</textarea></label>
-  <label>LINE ID สำหรับติดต่อ *<input name="line" maxlength="60" autocapitalize="off" placeholder="เช่น @mint123 หรือ mint123" value="${v('line')}"></label></div>
+  <label>อีเมล *<input name="email" type="email" maxlength="120" autocapitalize="off" autocomplete="email" placeholder="you@gmail.com" value="${v('email')}"></label><div class="fnote">*หากส่งคำทำนายแล้ว จะมีอีเมลแจ้งอีกครั้ง</div>
+  <label>LINE ID *<input name="line" maxlength="60" autocapitalize="off" placeholder="เช่น @mint123 หรือ mint123" value="${v('line')}"></label><div class="fnote">*ใช้ติดต่อกรณีฉุกเฉิน</div></div>
   <div class="note">กด "ยืนยันการจอง" แล้วระบบจะกันเวลานี้ไว้ให้ ${+BK().hold||30} นาที เพื่อโอนเงินและแนบสลิป</div><div class="err" id="wErr"></div>`;nextOk=true;next='ยืนยันการจอง ›'}
  $('app').innerHTML=h;
  setNav(`<button class="btn" type="button" data-back>ย้อนกลับ</button><button class="btn dk" type="button" data-next ${nextOk?'':'disabled'}>${next||'ถัดไป'}</button>`)}
 function bookNext(){const s=W.step,f=W.f;
- if(s===3){if([f.first,f.last,f.nick,f.age,f.rel,f.line,...Array.from({length:W.pkg.q},(_,i)=>f['q'+i])].some(x=>!String(x||'').trim())){$('wErr').textContent='กรุณากรอกช่องที่มี * ให้ครบ';$('wErr').scrollIntoView({block:'center'});return}}
+ if(s===3){if(f.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(f.email).trim())){$('wErr').textContent='รูปแบบอีเมลไม่ถูกต้อง';$('wErr').scrollIntoView({block:'center'});return}
+ if([f.first,f.last,f.nick,f.age,f.rel,f.email,f.line,...Array.from({length:W.pkg.q},(_,i)=>f['q'+i])].some(x=>!String(x||'').trim())){$('wErr').textContent='กรุณากรอกช่องที่มี * ให้ครบ';$('wErr').scrollIntoView({block:'center'});return}}
  if(s===3)return submitBooking();
  W.step++;history.pushState({bs:W.step},'',location.href);window.scrollTo(0,0);W.step===2?refreshCal():drawBook()}
 async function submitBooking(){const f=W.f,q=W.pkg.q,btn=document.querySelector('[data-next]'),T=k=>String(f[k]||'').trim();btn.disabled=true;btn.textContent='กำลังจองคิว...';
  const {data,error}=await sb.rpc('create_booking',{p_day:W.day,p_slot:W.t,p_pkg:W.pkg.n,p_name:`${T('first')} ${T('last')} (${T('nick')})`,p_birth:'อายุ '+T('age'),p_contact:'LINE: '+T('line'),
-  p_detail:{marketing:!!((SESSION.user.user_metadata||{}).consent||{}).marketing,first:T('first'),last:T('last'),nick:T('nick'),age:T('age'),rel:T('rel'),third:T('third'),line:T('line'),questions:Array.from({length:q},(_,i)=>T('q'+i))}});
+  p_detail:{marketing:!!((SESSION.user.user_metadata||{}).consent||{}).marketing,first:T('first'),last:T('last'),nick:T('nick'),age:T('age'),rel:T('rel'),third:T('third'),line:T('line'),email:T('email'),questions:Array.from({length:q},(_,i)=>T('q'+i))}});
  if(error){btn.disabled=false;btn.textContent='ยืนยันการจอง ›';$('wErr').textContent='จองไม่สำเร็จ: '+(error.message||'ลองใหม่อีกครั้ง')+(/จองแล้ว|ปิดรับ|เต็ม/.test(error.message||'')?' (กด "ย้อนกลับ" เพื่อเลือกเวลาใหม่)':'');return}
- sb.auth.updateUser({data:{first:T('first'),last:T('last'),nick:T('nick'),name:T('nick'),age:T('age'),rel:T('rel'),line:T('line'),contact:'LINE: '+T('line')}}).then(async()=>{const s=await sb.auth.getSession();SESSION=s.data.session;updTop()});
+ sb.auth.updateUser({data:{first:T('first'),last:T('last'),nick:T('nick'),name:T('nick'),age:T('age'),rel:T('rel'),line:T('line'),notify_email:T('email'),contact:'LINE: '+T('line')}}).then(async()=>{const s=await sb.auth.getSession();SESSION=s.data.session;updTop()});
  W.done=true;PAYB=data;go('#/pay/'+data.id)}
 
 // ---------- หน้าชำระเงิน / แนบสลิป / จองสำเร็จ ----------
@@ -651,9 +656,9 @@ async function pageDone(id,fresh){if(!SESSION)return pageLogin('#/done/'+id,'log
   :b.status==='verifying'?`<div style="font-size:56px">⏳</div><h2 class="pg-t" style="margin:4px 0">ได้รับสลิปแล้ว</h2><div class="meta">กำลังรอร้านตรวจสอบสลิป เมื่อยืนยันแล้วหน้านี้จะขึ้นว่า "จองคิวสำเร็จ"</div><button type="button" class="cpb" data-recheck style="margin-top:10px">🔄 เช็กสถานะอีกครั้ง</button>`
   :`<div style="font-size:56px">🚫</div><h2 class="pg-t" style="margin:4px 0">การจองนี้ถูกยกเลิก</h2><div class="meta">ติดต่อร้านหากมีข้อสงสัย</div>`;
  $('app').innerHTML=`<div class="panel" style="text-align:center;padding:26px 16px">${top}</div>
- <div class="panel"><h3 style="margin:0 0 6px">รายละเอียดการจอง</h3>${row('รหัสจอง',b.code)}${row('สถานะ',stOf(b)[0])}${row('แพ็กเกจ',b.pkg+' ('+b.questions+' คำถาม)')}${row('วันที่',thDate(b.day))}${row('เวลารับคำทำนาย',b.slot_label||b.slot)}${dt.first?row('ชื่อ-นามสกุล',dt.first+' '+dt.last)+row('ชื่อเล่น',dt.nick)+row('อายุ',dt.age+' ปี')+row('สถานะ',dt.rel):row('ชื่อ',b.cname||'-')}${dt.third?row('บุคคลที่ถามถึง',dt.third):''}${row('LINE ID',dt.line||b.contact||'-')}${qs.map((x,i)=>row('คำถามที่ '+(i+1),x)).join('')}
+ <div class="panel"><h3 style="margin:0 0 6px">รายละเอียดการจอง</h3>${row('รหัสจอง',b.code)}${row('สถานะ',stOf(b)[0])}${row('แพ็กเกจ',b.pkg+' ('+b.questions+' คำถาม)')}${row('วันที่',thDate(b.day))}${row('เวลารับคำทำนาย',b.slot_label||b.slot)}${dt.first?row('ชื่อ-นามสกุล',dt.first+' '+dt.last)+row('ชื่อเล่น',dt.nick)+row('อายุ',dt.age+' ปี')+row('สถานะ',dt.rel):row('ชื่อ',b.cname||'-')}${dt.third?row('บุคคลที่ถามถึง',dt.third):''}${row('อีเมลรับแจ้ง',dt.email||b.email||'-')}${row('LINE ID (ติดต่อฉุกเฉิน)',dt.line||b.contact||'-')}${qs.map((x,i)=>row('คำถามที่ '+(i+1),x)).join('')}
  <div class="rv-row" style="border:none;font-size:18px;font-weight:700"><span style="opacity:1">${ok?'ชำระแล้ว':'ยอดชำระ'}</span><span>${money(b.paid||b.price)}</span></div></div>
- <div class="note" style="text-align:center">${b.status!=='cancelled'?'คำทำนายจะส่งให้ใน "💬 แชตกับร้าน" ของคิวนี้ ตามเวลาที่จอง'+(S.mail==='on'?' และจะมีอีเมลแจ้งไปที่ '+esc(b.email||'อีเมลของคุณ')+' (ถ้าไม่เห็น ลองเช็กถังสแปม/โปรโมชัน)':'')+'<br>':''}แคปหน้าจอนี้เก็บไว้ได้ · ดูคิวทั้งหมดได้ที่ "คิวของฉัน"</div>`;
+ <div class="note" style="text-align:center">${b.status!=='cancelled'?'คำทำนายจะส่งให้ใน "💬 แชตกับร้าน" ของคิวนี้ ตามเวลาที่จอง'+(S.mail==='on'?' และจะมีอีเมลแจ้งไปที่ '+esc((b.detail||{}).email||b.email||'อีเมลของคุณ')+' (ถ้าไม่เห็น ลองเช็กถังสแปม/โปรโมชัน)':'')+'<br>':''}แคปหน้าจอนี้เก็บไว้ได้ · ดูคิวทั้งหมดได้ที่ "คิวของฉัน"</div>`;
  setNav(b.status==='cancelled'?'<a class="btn" href="#">หน้าร้าน</a><a class="btn dk" href="#/me">คิวของฉัน</a>':`<a class="btn" href="#/me">คิวของฉัน</a><a class="btn dk" href="#/chat/${esc(b.id)}">💬 แชตกับร้าน</a>`)}
 setInterval(()=>{const el=$('payCd');if(!el)return;const r=+el.dataset.dl-Date.now();
  el.textContent=r>0?`⏳ กันเวลานี้ไว้ให้อีก ${Math.floor(r/60000)}:${String(Math.floor(r/1000)%60).padStart(2,'0')} นาที`:'หมดเวลากันคิวแล้ว — ยังแนบสลิปได้ถ้าเวลานี้ยังว่าง'},1000);
@@ -694,17 +699,21 @@ async function fillLine(id,ret,compact){const el=$(id);if(el)el.innerHTML=await 
 
 // ---------- แชตในเว็บ ----------
 var CHAT={id:null,last:null,timer:null,admin:false,busy:false},UNREAD={};
-function fmtT(s){const d=new Date(s);return d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function fmtT(s){return new Date(s).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function fmtHM(s){return new Date(s).toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'})+' น.'}
+function dayKey(s){return new Date(s).toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'})}
+function fmtDay(s){return new Date(s).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
 async function signChat(ms){const ps=ms.map(m=>m.img).filter(Boolean),u={};if(ps.length){const {data}=await sb.storage.from('chat').createSignedUrls(ps,3600);(data||[]).forEach(x=>{if(x.signedUrl)u[x.path]=x.signedUrl})}return u}
 function bubble(m,u,asAdmin){const mine=asAdmin?m.sender==='shop':m.sender==='customer';
- return `<div class="msg ${mine?'me':'them'}">${!mine?`<div class="who">${m.sender==='shop'?esc(S.name):'ลูกค้า'}</div>`:''}<div class="bub">${m.img&&u[m.img]?`<img src="${esc(u[m.img])}" alt="รูป" data-zoom>`:m.img?'<div class="note">[รูปภาพ]</div>':''}${m.body?`<div>${linkify(m.body)}</div>`:''}</div><div class="tm">${fmtT(m.created_at)}${mine&&m.seen?' · อ่านแล้ว':''}</div></div>`}
+ return `<div class="msg ${mine?'me':'them'}">${!mine?`<div class="who">${m.sender==='shop'?esc(S.name):'ลูกค้า'}</div>`:''}<div class="bub">${m.img&&u[m.img]?`<img src="${esc(u[m.img])}" alt="รูป" data-zoom>`:m.img?'<div class="note">[รูปภาพ]</div>':''}${m.body?`<div>${linkify(m.body)}</div>`:''}</div><div class="tm">${fmtHM(m.created_at)}${mine&&m.seen?' · อ่านแล้ว':''}</div></div>`}
+function msgsHtml(ms,u,asAdmin){let last='';return ms.map(m=>{const k=dayKey(m.created_at),sep=k!==last?`<div class="dsep"><span>${fmtDay(m.created_at)}</span></div>`:'';last=k;return sep+bubble(m,u,asAdmin)}).join('')}
 async function chatLoad(listId,asAdmin,full){const id=CHAT.id;if(!id||CHAT.busy)return;CHAT.busy=true;
  try{let q=sb.from('messages').select('*').eq('booking_id',id).order('created_at').limit(500);if(!full&&CHAT.last)q=q.gt('created_at',CHAT.last);
   const {data,error}=await q;if(error||CHAT.id!==id)return;const box=$(listId);if(!box)return;
   if(full){CHAT.msgs=data||[]}else if(data&&data.length){CHAT.msgs=(CHAT.msgs||[]).concat(data.filter(m=>!(CHAT.msgs||[]).some(x=>x.id===m.id)))}else return;
   const u=await signChat(CHAT.msgs);const atBottom=full||box.scrollHeight-box.scrollTop-box.clientHeight<80||document.scrollingElement.scrollHeight-scrollY-innerHeight<120;
-  box.innerHTML=CHAT.msgs.length?CHAT.msgs.map(m=>bubble(m,u,asAdmin)).join(''):`<div class="note" style="text-align:center;padding:24px 0">${asAdmin?'ยังไม่มีข้อความ':'ยังไม่มีข้อความ เริ่มทักร้านได้เลย'}</div>`;
+  box.innerHTML=CHAT.msgs.length?msgsHtml(CHAT.msgs,u,asAdmin):`<div class="note" style="text-align:center;padding:24px 0">${asAdmin?'ยังไม่มีข้อความ':'ยังไม่มีข้อความ เริ่มทักร้านได้เลย'}</div>`;
   if(CHAT.msgs.length)CHAT.last=CHAT.msgs[CHAT.msgs.length-1].created_at;
   if(atBottom){box.scrollTop=box.scrollHeight;if(!asAdmin)window.scrollTo(0,document.scrollingElement.scrollHeight)}
   if(CHAT.msgs.some(m=>!m.seen&&m.sender===(asAdmin?'customer':'shop'))){await sb.rpc('mark_seen',{p_booking:id});CHAT.msgs.forEach(m=>{if(m.sender===(asAdmin?'customer':'shop'))m.seen=true})}
@@ -855,11 +864,13 @@ async function loadAdmBookings(){const l=$('b_list');l.innerHTML='<div class="no
  l.innerHTML=ADMBK.length?ADMBK.map((b,i)=>{const[sl,sc]=stOf(b),dt=b.detail||{},qs=Array.isArray(dt.questions)?dt.questions:[],btn=(a,t,c)=>`<button class="btn ${c||''}" type="button" data-ab="${a}" data-i="${i}">${t}</button>`;
   return `<div class="pend"><span class="chip" style="background:${sc};float:right">${sl}</span><b>${esc(b.cname||'-')}</b> · ${esc(b.code)}
   <div>📅 ${fmtD(b.day)} · ⏰ ${esc(b.slot_label||b.slot)}</div><div>🔮 ${esc(b.pkg)} · ${b.questions} คำถาม · ${money(b.price)}${b.paid?` (โอน ${money(b.paid)})`:''}</div>
-  ${dt.first?`<div>👤 ${esc(dt.first+' '+dt.last)} (${esc(dt.nick)}) · อายุ ${esc(dt.age)} · ${esc(dt.rel)}</div>`:`<div>🎂 ${esc(b.birth||'-')}</div>`}<div>💬 ${esc(dt.line?'LINE: '+dt.line:b.contact||'-')}${b.email?' · '+esc(b.email):''}</div>${dt.third?`<div>👥 ถามถึง: ${esc(dt.third)}</div>`:''}${dt.marketing?'<div class="note">📣 ยินยอมรับข่าวสาร</div>':''}
+  ${dt.first?`<div>👤 ${esc(dt.first+' '+dt.last)} (${esc(dt.nick)}) · อายุ ${esc(dt.age)} · ${esc(dt.rel)}</div>`:`<div>🎂 ${esc(b.birth||'-')}</div>`}<div>📧 ${esc(dt.email||b.email||'-')}</div><div>💬 ${esc(dt.line?'LINE: '+dt.line+' (ฉุกเฉิน)':b.contact||'-')}</div>${dt.third?`<div>👥 ถามถึง: ${esc(dt.third)}</div>`:''}${dt.marketing?'<div class="note">📣 ยินยอมรับข่าวสาร</div>':''}
   ${qs.map((x,j)=>`<div style="white-space:pre-wrap;margin-top:4px">❓${j+1}. ${esc(x)}</div>`).join('')}${dt.note?`<div class="note">หมายเหตุ: ${esc(dt.note)}</div>`:''}${b.note?`<div class="note">ระบบ: ${esc(b.note)}</div>`:''}
-  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${b.slip_path?btn('slip','🧾 ดูสลิป'):''}${['pending','verifying','rejected','cancelled'].includes(b.status)?btn('confirm','✅ ยืนยันคิว','g'):''}${['pending','verifying'].includes(b.status)?btn('reject','❌ สลิปไม่ผ่าน'):''}${b.status==='confirmed'?btn('done','📨 ส่งคำทำนายแล้ว','b'):''}${!['cancelled','done'].includes(b.status)?btn('cancel','ยกเลิกคิว'):''}${b.email&&b.status==='confirmed'?`<a class="btn" href="${esc(mailDraft(b,'confirmed'))}">📧 อีเมลยืนยันคิว</a>`:''}${b.email&&b.status==='done'?`<a class="btn" href="${esc(mailDraft(b,'done'))}">📧 อีเมลแจ้งคำทำนาย</a>`:''}${b.status!=='cancelled'?`<button class="btn" type="button" data-chat="${esc(b.id)}">💬 แชต${UNREAD[b.id]?` (${UNREAD[b.id]})`:''}</button>`:''}</div>
-  ${['pending','verifying'].includes(b.status)?`<input data-rn="${i}" maxlength="200" placeholder="เหตุผลถ้าสลิปไม่ผ่าน (ลูกค้าจะเห็น)" style="margin-top:6px">`:''}</div>`}).join(''):'<div class="note">ไม่มีรายการจอง</div>';
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${b.slip_path?btn('slip','🧾 ดูสลิป'):''}${['pending','verifying','rejected','cancelled'].includes(b.status)?btn('confirm','✅ ยืนยันคิว','g'):''}${['pending','verifying'].includes(b.status)?btn('reject','❌ สลิปไม่ผ่าน'):''}${b.status==='confirmed'?btn('done','📨 ส่งคำทำนายแล้ว','b'):''}${!['cancelled','done'].includes(b.status)?btn('cancel','ยกเลิกคิว'):''}${b.status!=='cancelled'?`<button class="btn" type="button" data-chat="${esc(b.id)}">💬 แชต${UNREAD[b.id]?` (${UNREAD[b.id]})`:''}</button>`:''}</div>
+  ${['pending','verifying'].includes(b.status)?`<input data-rn="${i}" maxlength="200" placeholder="เหตุผลถ้าสลิปไม่ผ่าน (ลูกค้าจะเห็น)" style="margin-top:6px">`:''}
+  ${(dt.email||b.email)&&['confirmed','done'].includes(b.status)?`<div class="mailrow"><div class="note">ส่งอีเมลหาลูกค้าผ่าน Gmail · ${esc(dt.email||b.email)}</div><button type="button" class="mbtn" data-mail="confirmed" data-i="${i}">📧 ส่งเมลคอนเฟิร์มคิว<span class="ms">${(b.mailed||{}).confirmed?' ✓ กดส่งแล้ว':''}</span></button><button type="button" class="mbtn p" data-mail="done" data-i="${i}">🔮 ส่งเมลแจ้งว่าส่งคำทำนายแล้ว<span class="ms">${(b.mailed||{}).done?' ✓ กดส่งแล้ว':''}</span></button></div>`:''}</div>`}).join(''):'<div class="note">ไม่มีรายการจอง</div>';
  const {count}=await sb.from('bookings').select('id',{count:'exact',head:true}).eq('status','verifying');$('b_alert').textContent=count?`⏳ มีสลิปรอตรวจ ${count} รายการ`:''}
+$('b_list').addEventListener('click',e=>{const m=e.target.closest('[data-mail]');if(m)sendMailBtn(ADMBK[+m.dataset.i],m.dataset.mail,m)});
 $('b_list').addEventListener('click',async e=>{const t=e.target.closest('[data-ab]');if(!t||t.disabled)return;const b=ADMBK[+t.dataset.i],a=t.dataset.ab;
  if(a==='slip'){const {data,error}=await sb.storage.from('slips').createSignedUrl(b.slip_path,600);if(error){alert('เปิดสลิปไม่ได้: '+error.message);return}openZoom([data.signedUrl],0);return}
  if(a==='cancel'&&!confirm('ยกเลิกคิวของ '+(b.cname||'')+' ?'))return;
@@ -877,7 +888,17 @@ function mailDraft(b,kind){const dt=b.detail||{},site=location.origin+location.p
  const body=kind==='done'
   ?`สวัสดีค่ะ คุณ${nick}\n\nคำทำนายของคุณพร้อมแล้วค่ะ เปิดอ่านได้ในห้องแชตของคิวนี้\n\n${info}\n\nเปิดอ่านคำทำนาย: ${site}#/chat/${b.id}\n(เข้าสู่ระบบด้วยบัญชีที่ใช้จอง)\n\nขอบคุณที่ใช้บริการค่ะ\n${shop}`
   :`สวัสดีค่ะ คุณ${nick}\n\nร้านได้รับการชำระเงินและยืนยันคิวของคุณเรียบร้อยแล้วค่ะ\n\n${info}\nยอดชำระ: ${money(b.paid||b.price)}\n\nดูรายละเอียดการจอง: ${site}#/done/${b.id}\n(เข้าสู่ระบบด้วยบัญชีที่ใช้จอง)\nคำทำนายจะส่งให้ในห้อง "แชตกับร้าน" ตามเวลาที่จองไว้ค่ะ\n\nขอบคุณค่ะ\n${shop}`;
- return 'mailto:'+encodeURIComponent(b.email)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
+ return {to:dt.email||b.email,sub,body}}
+function openGmail(m){const e=encodeURIComponent,ua=navigator.userAgent;
+ const web=`https://mail.google.com/mail/?view=cm&fs=1&to=${e(m.to)}&su=${e(m.sub)}&body=${e(m.body)}`;
+ if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)){
+  let left=false;const onHide=()=>{left=true};document.addEventListener('visibilitychange',onHide,{once:true});
+  location.href=`googlegmail:///co?to=${e(m.to)}&subject=${e(m.sub)}&body=${e(m.body)}`;
+  setTimeout(()=>{document.removeEventListener('visibilitychange',onHide);if(!left&&!document.hidden){if(confirm('ไม่พบแอป Gmail — เปิด Gmail ในเบราว์เซอร์แทนไหม?'))location.href=web}},1600)}
+ else if(/Android/.test(ua))location.href=`intent://compose?to=${e(m.to)}&subject=${e(m.sub)}&body=${e(m.body)}#Intent;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url=${e(web)};end`;
+ else window.open(web,'_blank')}
+async function sendMailBtn(b,kind,btn){openGmail(mailDraft(b,kind));const mailed={...(b.mailed||{}),[kind]:new Date().toISOString()};b.mailed=mailed;
+ const {error}=await sb.from('bookings').update({mailed}).eq('id',b.id);if(!error){const t=btn.querySelector('.ms');if(t)t.textContent=' ✓ กดส่งแล้ว'}}
 // ---------- หลังบ้าน: แท็บ ----------
 function admTab(t){document.querySelectorAll('.atabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.atab').forEach(s=>s.hidden=s.dataset.tab!==t);$('asave').hidden=!(t==='bk'||t==='site');$('adm').scrollTop=0;if(t==='money'&&!RPT.length)loadReport();if(t==='chat')loadChatList()}
 document.querySelector('.atabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)admTab(b.dataset.tab)});
