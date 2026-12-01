@@ -537,9 +537,8 @@ function PK(){return (Array.isArray(S.pkgs)?S.pkgs:D.pkgs).filter(p=>p&&!p.off&&
 function RUSH(){return {...D.rush,...(S.rush||{})}}
 function rushPrice(p){return Math.floor(Number(p)*(Number(RUSH().x)||1.5))}
 function cuMax(c){return Math.min(50,Math.max(2,parseInt(c.cuMax)||20))}
-function cuPrice(c,n){const T=c.opts.map(o=>({q:Math.max(1,parseInt(o.q)||1),p:Number(o.p)||0,l:o.l})).filter(t=>t.p>0),B=[0],P=[[]];
- for(let i=1;i<=n;i++){B[i]=Infinity;P[i]=null;for(const t of T)if(t.q<=i&&B[i-t.q]+t.p<B[i]){B[i]=B[i-t.q]+t.p;P[i]=[...P[i-t.q],t]}}
- return isFinite(B[n])?{p:B[n],parts:P[n]}:null}
+function cuPrice(c,n){const T=c.opts.map(o=>({q:Math.max(1,parseInt(o.q)||1),p:Number(o.p)||0,l:o.l})).filter(t=>t.p>0).sort((a,b)=>b.q-a.q||a.p-b.p),parts=[];let left=n,sum=0;
+ while(left>0){const t=T.find(t=>t.q<=left);if(!t)return null;parts.push(t);sum+=t.p;left-=t.q}return {p:sum,parts}}
 function cuParts(r){const m={};r.parts.forEach(t=>{const k=t.q+'|'+t.p;m[k]=(m[k]||{t,n:0});m[k].n++});return Object.values(m).sort((a,b)=>b.t.q-a.t.q).map(x=>`${x.t.q} คำถาม ${money(x.t.p)}${x.n>1?' × '+x.n:''}`).join(' + ')}
 function minPrice(c){return Math.min(...c.opts.map(o=>Number(o.p)||0))}
 function selOf(){const c=PK().find(x=>x.id===W.cid);if(!c||W.oi==null)return null;const rush=!!(W.rush&&c.rush&&RUSH().on);
@@ -659,7 +658,7 @@ function periodsHtml(){return BK().periods.map((p,i)=>{const av=perTimes(p).filt
 function cuBox(c){const on=W.oi===-1,n=Math.min(cuMax(c),Math.max(1,parseInt(W.qn)||2)),r=cuPrice(c,n),rush=!!(W.rush&&c.rush&&RUSH().on);
  if(!on)return `<button type="button" class="opt2" data-oi="-1"><span>✏️ ระบุจำนวนคำถามเอง</span><b style="font-weight:500;font-size:13px">ระบบคำนวณราคาให้</b></button>`;
  return `<div class="opt2 sel cubox"><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>✏️ ระบุจำนวนเอง<br><small style="opacity:.7">พิมพ์ตัวเลข หรือกด − / + (สูงสุด ${cuMax(c)})</small></span><span class="qstep"><button type="button" data-qn="-1" ${n<=1?'disabled':''} aria-label="ลด">−</button><input class="qnin" data-qnin type="number" inputmode="numeric" min="1" max="${cuMax(c)}" value="${n}" aria-label="จำนวนคำถาม"><button type="button" data-qn="1" ${n>=cuMax(c)?'disabled':''} aria-label="เพิ่ม">+</button></span></div>
- ${r?`<div class="cures">${n} คำถาม = <b>${money(rush?rushPrice(r.p):r.p)}</b></div><div class="note" style="margin:2px 0 0">คิดจากแพ็กที่คุ้มที่สุด: ${esc(cuParts(r))}${rush?' · ⚡ คิวด่วน x'+esc(RUSH().x)+' (ปัดเศษลง)':''}</div>${(()=>{const o=c.opts.find(o=>(parseInt(o.q)||1)>n&&Number(o.p)<=r.p);return o?`<div class="note" style="margin:4px 0 0;color:#b4507a">💡 ${esc(o.l)} ราคา ${money(o.p)} คุ้มกว่า</div>`:''})()}`:'<div class="err">คำนวณราคาไม่ได้</div>'}</div></div>`}
+ ${r?`<div class="cures">${n} คำถาม = <b>${money(rush?rushPrice(r.p):r.p)}</b></div><div class="note" style="margin:2px 0 0">คิดจาก: ${esc(cuParts(r))}${rush?' · ⚡ คิวด่วน x'+esc(RUSH().x)+' (ปัดเศษลง)':''}</div>${(()=>{const o=c.opts.find(o=>(parseInt(o.q)||1)>n&&Number(o.p)<=r.p);return o?`<div class="note" style="margin:4px 0 0;color:#b4507a">💡 ${esc(o.l)} ราคา ${money(o.p)} คุ้มกว่า</div>`:''})()}`:'<div class="err">คำนวณราคาไม่ได้</div>'}</div></div>`}
 function drawBook(){if(!W)return;const s=W.step;let h=head(s),next='',nextOk=false;
  if(s===1){const P=PK(),R=RUSH(),RL=rushLeft();
   const rushBox=c=>`<label class="rushbox${W.rush?' on':''}"><input type="checkbox" data-rush ${W.rush?'checked':''} ${RL===0?'disabled':''}><span><b>⚡ คิวด่วน</b> — ได้คำทำนายภายใน ${esc(R.h)} ชม. หลังร้านยืนยันสลิป ไม่ต้องเลือกวันเวลา · ราคา x${esc(R.x)}<br><small>${RL===null?'':RL>0?`วันนี้เหลือ ${RL} คิว`:'คิวด่วนวันนี้เต็มแล้ว'}</small></span></label>`;
