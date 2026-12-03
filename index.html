@@ -195,7 +195,7 @@ body.route .wrap,body.route>footer,body.route #musicToggle{display:none}
 <div class="visitor-counter" id="visitorCounter">👀 กำลังโหลดจำนวนผู้เข้าชม...</div><div class="note">© <span id="yr"></span> · <a href="#/terms">ข้อกำหนดการใช้บริการ</a> · <a href="#/privacy">นโยบายความเป็นส่วนตัว</a> · <a id="ab">หลังบ้าน</a></div></footer>
 
 <div id="adm"><div class="in">
-<div class="ahead"><b>🔐 หลังบ้านร้าน <small style="font-weight:400;opacity:.5;font-size:11px">v.3 ธ.ค. 69</small></b><span><button class="btn" id="lo" type="button" style="display:none">ออกจากระบบ</button> <button class="btn" id="ax" type="button">ปิด</button></span></div>
+<div class="ahead"><b>🔐 หลังบ้านร้าน <small style="font-weight:400;opacity:.5;font-size:11px">v.4 ธ.ค. 69</small></b><span><button class="btn" id="lo" type="button" style="display:none">ออกจากระบบ</button> <button class="btn" id="ax" type="button">ปิด</button></span></div>
 <div id="lg" class="acard"><h4>เข้าสู่ระบบแอดมิน</h4><label>อีเมล<input id="lu" type="email" autocomplete="username"></label>
 <label>รหัสผ่าน<input id="lp" type="password" autocomplete="current-password"></label>
 <button class="btn p" id="li" style="margin-top:12px;width:100%">เข้าสู่ระบบ</button><div class="note" id="le"></div></div>
@@ -577,7 +577,11 @@ function fillVars(t,o){return String(t||'').replace(/\{(\w+)\}/g,(m,k)=>o[k]!=nu
 function viaOn(){return S.via!=='web'&&!!supLine()}
 function viaLine(b){return ((b&&b.detail)||{}).via==='line'}
 function lineMsgUrl(b){const ln=supLine();if(!ln)return '';const id=ln[0]==='@'?ln:'@'+ln,dt=b.detail||{},rush=b.slot==='RUSH';
- const msg=[viaLine(b)?'💚 ขอรับคำทำนายทาง LINE (จองผ่านเว็บ)':'✅ ยืนยันการจองคิว (จองผ่านเว็บ)','รหัสจอง: '+b.code,'แพ็กเกจ: '+b.pkg+qTag(b),rush?'คิวด่วน: '+(b.slot_label||''):'วันที่: '+thDate(b.day),...(rush?[]:['เวลา: '+(b.slot_label||b.slot)]),'ชื่อ: '+(dt.first?dt.first+' '+dt.last+' ('+dt.nick+')':(b.cname||'-'))].join('\n');
+ const msg=[viaLine(b)?'💚 ขอรับคำทำนายทาง LINE (จองผ่านเว็บ)':'✅ ยืนยันการจองคิว (จองผ่านเว็บ)','รหัสจอง: '+b.code,'แพ็กเกจ: '+b.pkg+qTag(b),rush?'คิวด่วน: '+(b.slot_label||''):'วันที่: '+thDate(b.day),...(rush?[]:['เวลา: '+(b.slot_label||b.slot)]),'ชื่อ: '+(dt.first?dt.first+' '+dt.last+' ('+dt.nick+')':(b.cname||'-')),
+  ...(viaLine(b)?[
+   '','👤 ข้อมูลลูกดวง',...(dt.age?['อายุ: '+dt.age]:[]),...(dt.rel?['สถานะ: '+dt.rel]:[]),...(dt.third?['บุคคลที่ถามถึง: '+dt.third]:[]),...(dt.showCards==='yes'?['🃏 อยากเห็นรูปไพ่']:[]),
+   ...(Array.isArray(dt.choices)&&dt.choices.length?['','⚖️ คำถามเปรียบเทียบ',...(dt.questions||[]).filter(Boolean).map(q=>'คำถาม: '+q),...dt.choices.map((c,i)=>'ตัวเลือก '+'ABC'[i]+': '+c)]
+    :(dt.questions||[]).filter(Boolean).length?['','❓ คำถาม',...dt.questions.filter(Boolean).map((q,i)=>(i+1)+'. '+q)]:[])]:[])].join('\n');
  return `https://line.me/R/oaMessage/${encodeURIComponent(id)}/?${encodeURIComponent(msg)}`}
 function lineGetBox(b){const u=lineMsgUrl(b);if(!u)return '';return `<div class="panel lnget"><b style="font-size:17px">💚 คุณเลือกรับคำทำนายทาง LINE</b><div style="margin:6px 0 10px;line-height:1.6">กดปุ่มด้านล่างเพื่อเปิดแชต LINE ร้าน (${esc(supLine())}) แล้วกด <b>"ส่ง"</b> ข้อความที่มีรหัสจอง <b>${esc(b.code)}</b> ให้ร้าน${b.slot==='RUSH'?'':' <b>ก่อนถึงเวลารับคำทำนาย</b>'} ร้านจะส่งคำทำนายให้ในแชต LINE นั้น</div><a class="lnbtn" href="${esc(u)}" target="_blank" rel="noopener">💚 เปิด LINE ร้าน + ส่งรหัสจอง</a></div>`}
 function lineConfirm(b){const ln=supLine();if(!ln||S.lnConf==='off')return '';const id=ln[0]==='@'?ln:'@'+ln,dt=b.detail||{},rush=b.slot==='RUSH';
